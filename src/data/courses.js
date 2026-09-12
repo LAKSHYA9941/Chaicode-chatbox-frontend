@@ -26,4 +26,15 @@ export const courses = [
       "Explain Python's GIL and its impact on threading"
     ]
   },
+  {
+    id: 'ncert_science_7',
+    name: 'Class 7 Science',
+    icon: <span className="text-xl flex items-center justify-center">🔬</span>,
+    description: 'NCERT Grade 7 Science Textbook',
+    examples: [
+      "How does blue litmus paper behave in acidic and basic solutions?",
+      "Explain Activity 1.1 Question the Answer in Chapter 1",
+      "What are the components of an electric circuit described in Chapter 3?"
+    ]
+  },
 ];
