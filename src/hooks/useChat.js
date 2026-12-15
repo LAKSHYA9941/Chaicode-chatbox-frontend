@@ -2,14 +2,33 @@
  * useChat Hook - Manages chat state and API interactions
  * Handles message sending, loading states, and error management
  */
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useRef } from 'react';
 import axios from 'axios';
+
+const createSessionId = () => {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  return `sess_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+};
 
 export const useChat = ({ token, onQuotaChange } = {}) => {
   const [messages, setMessages] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [typingMessageId, setTypingMessageId] = useState(null);
   const [quota, setQuota] = useState(null);
+  const sessionIdRef = useRef(null);
+  const courseIdRef = useRef(null);
+
+  const getActiveSessionId = useCallback((courseId) => {
+    if (!sessionIdRef.current || (courseIdRef.current && courseId && courseIdRef.current !== courseId)) {
+      sessionIdRef.current = createSessionId();
+    }
+    if (courseId) {
+      courseIdRef.current = courseId;
+    }
+    return sessionIdRef.current;
+  }, []);
 
   const updateQuota = useCallback(
     (value) => {
@@ -56,14 +75,21 @@ export const useChat = ({ token, onQuotaChange } = {}) => {
         return `${API_BASE_URL}${normalizedPath}`;
       };
 
+      const activeSessionId = getActiveSessionId(courseId);
+
       const { data } = await axios.post(
         buildApiUrl('/ask'),
         {
           query,
           coursename: courseId,
+          sessionId: activeSessionId,
         },
         config
       );
+
+      if (data?.sessionId) {
+        sessionIdRef.current = data.sessionId;
+      }
 
       const botMessage = {
         id: Date.now() + 1,
@@ -99,7 +125,7 @@ export const useChat = ({ token, onQuotaChange } = {}) => {
     } finally {
       setIsLoading(false);
     }
-  }, [isLoading, token, updateQuota]);
+  }, [getActiveSessionId, isLoading, token, updateQuota]);
 
   const appendMessages = useCallback((incoming = []) => {
     if (!incoming.length) return;
@@ -108,11 +134,12 @@ export const useChat = ({ token, onQuotaChange } = {}) => {
   }, []);
 
   /**
-   * Clear messages (when switching courses)
+   * Clear messages (when switching courses or clearing chat)
    */
   const clearMessages = useCallback(() => {
     setMessages([]);
     setTypingMessageId(null);
+    sessionIdRef.current = createSessionId();
   }, []);
 
   /**
