@@ -1,23 +1,15 @@
-import { Geist, Geist_Mono } from "next/font/google";
+import { brand } from "../config/brand";
+import { fontDisplay, fontMono, fontSans } from "../styles/fonts";
 import "./globals.css";
+import "katex/dist/katex.min.css";
 import { AuthProvider } from "../contexts/AuthContext";
 import Script from "next/script";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
 export const metadata = {
-  title: "ChaiCode AI Assistant",
-  description: "Modern AI-powered learning assistant for developers",
+  title: brand.name,
+  description: brand.description,
   keywords: "AI, learning, programming, Node.js, Python, assistant",
-  authors: [{ name: "ChaiCode Team" }],
+  authors: [{ name: brand.name }],
 };
 
 export const viewport = {
@@ -27,14 +19,12 @@ export const viewport = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className="dark">
+    <html lang="en">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased bg-background text-foreground`}
+        className={`${fontSans.variable} ${fontDisplay.variable} ${fontMono.variable} bg-background font-sans text-foreground antialiased`}
       >
         <Script src="https://accounts.google.com/gsi/client" strategy="afterInteractive" />
-        <AuthProvider>
-          {children}
-        </AuthProvider>
+        <AuthProvider>{children}</AuthProvider>
       </body>
     </html>
   );
