@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Button } from "../../../components/ui/Button";
-import { FloatingInput as Input } from "../../../components/ui/Input";
+import { FloatingInput as Input } from "../../../components/ui/FloatingInput";
 
 export function CourseForm({ onSubmit, submitting }) {
   const [form, setForm] = useState({ courseId: "", name: "", iconUrl: "", description: "" });
