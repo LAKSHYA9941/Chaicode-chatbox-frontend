@@ -2,14 +2,33 @@
  * useChat Hook - Manages chat state and API interactions
  * Handles message sending, loading states, and error management
  */
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useRef } from 'react';
 import axios from 'axios';
+
+const createSessionId = () => {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  return `sess_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+};
 
 export const useChat = ({ token, onQuotaChange } = {}) => {
   const [messages, setMessages] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [typingMessageId, setTypingMessageId] = useState(null);
   const [quota, setQuota] = useState(null);
+  const sessionIdRef = useRef(null);
+  const courseIdRef = useRef(null);
+
+  const getActiveSessionId = useCallback((courseId) => {
+    if (!sessionIdRef.current || (courseIdRef.current && courseId && courseIdRef.current !== courseId)) {
+      sessionIdRef.current = createSessionId();
+    }
+    if (courseId) {
+      courseIdRef.current = courseId;
+    }
+    return sessionIdRef.current;
+  }, []);
 
   const updateQuota = useCallback(
     (value) => {
@@ -56,20 +75,37 @@ export const useChat = ({ token, onQuotaChange } = {}) => {
         return `${API_BASE_URL}${normalizedPath}`;
       };
 
+      const activeSessionId = getActiveSessionId(courseId);
+
       const { data } = await axios.post(
         buildApiUrl('/ask'),
         {
           query,
           coursename: courseId,
+          sessionId: activeSessionId,
         },
         config
       );
 
+      if (data?.sessionId) {
+        sessionIdRef.current = data.sessionId;
+      }
+
+      const answerText = data.ragAnswer || "I couldn't find an answer to that question. Please try rephrasing or ask something else.";
+      const sources = Array.isArray(data?.sources) ? data.sources : [];
+      const gated =
+        Boolean(data?.gated) || /not found in the textbook/i.test(answerText);
+
       const botMessage = {
         id: Date.now() + 1,
-        text: data.ragAnswer || "I couldn't find an answer to that question. Please try rephrasing or ask something else.",
+        text: answerText,
         sender: 'bot',
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        meta: {
+          sources,
+          gated,
+          confidence: typeof data?.confidence === 'number' ? data.confidence : null,
+        },
       };
 
       setTypingMessageId(botMessage.id);
@@ -84,22 +120,20 @@ export const useChat = ({ token, onQuotaChange } = {}) => {
         updateQuota(error.response.data.quota);
       }
 
+      // Copy lives in ChatErrorState; keep the raw reason for 429 only.
       const errorMessage = {
         id: Date.now() + 1,
-        text:
-          status === 429
-            ? friendlyMessage
-            : `Sorry, I ran into a hiccup: ${friendlyMessage}. Please try again.`,
+        text: '',
         sender: 'bot',
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        meta: { error: true, status },
+        meta: { error: true, status, reason: status === 429 ? friendlyMessage : null },
       };
 
       setMessages(prev => [...prev, errorMessage]);
     } finally {
       setIsLoading(false);
     }
-  }, [isLoading, token, updateQuota]);
+  }, [getActiveSessionId, isLoading, token, updateQuota]);
 
   const appendMessages = useCallback((incoming = []) => {
     if (!incoming.length) return;
@@ -108,11 +142,12 @@ export const useChat = ({ token, onQuotaChange } = {}) => {
   }, []);
 
   /**
-   * Clear messages (when switching courses)
+   * Clear messages (when switching courses or clearing chat)
    */
   const clearMessages = useCallback(() => {
     setMessages([]);
     setTypingMessageId(null);
+    sessionIdRef.current = createSessionId();
   }, []);
 
   /**

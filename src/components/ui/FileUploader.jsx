@@ -91,9 +91,9 @@ export function FileUploader({
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
         className={cn(
-          "relative flex cursor-pointer flex-col items-center justify-center gap-3 rounded-lg border border-dashed border-white/20 bg-black/30 px-6 py-8 text-center transition",
+          "relative flex cursor-pointer flex-col items-center justify-center gap-3 rounded-sm border border-dashed border-input bg-surface-raised px-6 py-8 text-center transition",
           disabled && "cursor-not-allowed opacity-60",
-          isDragActive && "border-emerald-400/80 bg-emerald-400/10"
+          isDragActive && "border-accent bg-accent-quiet/60"
         )}
       >
         <input
@@ -105,40 +105,40 @@ export function FileUploader({
           multiple={multiple}
           disabled={disabled}
         />
-        <UploadCloud className="h-8 w-8 text-white/70" />
+        <UploadCloud className="h-6 w-6 text-ink-faint" />
         <div className="space-y-1">
-          <div className="text-sm font-medium text-white">{label}</div>
-          <div className="text-xs text-white/60">{description}</div>
+          <div className="text-sm font-medium text-ink">{label}</div>
+          <div className="text-xs text-ink-muted">{description}</div>
         </div>
-        <div className="text-[11px] uppercase tracking-wider text-white/50">
+        <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-faint">
           {acceptAttr ? `Accepted: ${acceptAttr}` : "Any files"}
         </div>
       </div>
 
       {files.length > 0 && (
-        <div className="rounded-lg border border-white/10 bg-black/20 text-xs">
-          <div className="flex items-center justify-between px-3 py-2 text-white">
-            <span className="font-semibold uppercase tracking-wide">Selected Files</span>
-            <span>{files.length} · {(totalSize / 1024 / 1024).toFixed(2)} MB</span>
+        <div className="rounded-sm border border-rule bg-surface-raised text-xs">
+          <div className="flex items-center justify-between px-3 py-2 text-ink">
+            <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-faint">Selected Files</span>
+            <span className="font-mono">{files.length} · {(totalSize / 1024 / 1024).toFixed(2)} MB</span>
           </div>
-          <div className="max-h-48 divide-y divide-white/5 overflow-y-auto">
+          <div className="max-h-48 divide-y divide-rule overflow-y-auto">
             {files.map((file, index) => (
               <div
                 key={`${file.name}-${index}`}
-                className="flex items-center justify-between gap-2 px-3 py-2 text-white/90"
+                className="flex items-center justify-between gap-2 px-3 py-2 text-ink"
               >
                 <div className="flex flex-1 items-center gap-2 overflow-hidden text-left">
-                  <FileIcon className="h-4 w-4 shrink-0 text-white/40" />
+                  <FileIcon className="h-4 w-4 shrink-0 text-ink-faint" />
                   <span className="truncate" title={file.name}>
                     {file.name}
                   </span>
                 </div>
                 <div className="flex items-center gap-3">
-                  <span className="shrink-0 text-white/60">{(file.size / 1024).toFixed(1)} KB</span>
+                  <span className="shrink-0 font-mono text-ink-faint">{(file.size / 1024).toFixed(1)} KB</span>
                   {onRemove && (
                     <button
                       type="button"
-                      className="text-[11px] uppercase tracking-wide text-rose-300/80 hover:text-rose-200"
+                      className="font-mono text-[10px] uppercase tracking-[0.14em] text-brass hover:text-ink"
                       onClick={() => onRemove(index)}
                     >
                       Remove

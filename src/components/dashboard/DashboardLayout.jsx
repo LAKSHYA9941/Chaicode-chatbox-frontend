@@ -17,14 +17,14 @@ export const DashboardLayout = ({
   courses,
   selectedCourse,
   onCourseSelect,
-  
+
   // Navbar props
   user,
   onLogout,
   isSuperuser,
   onNavigateAdmin,
   quota,
-  
+
   // Chat props
   messages,
   isLoading,
@@ -35,7 +35,7 @@ export const DashboardLayout = ({
   voiceAgent,
 }) => {
   return (
-    <AppShell showBackground={false} className="bg-background">
+    <AppShell className="bg-background">
       <div className="flex h-screen overflow-hidden">
         {/* Sidebar */}
         <Sidebar
@@ -47,7 +47,7 @@ export const DashboardLayout = ({
         />
 
         {/* Main Content Area */}
-        <div className="flex-1 flex flex-col relative">
+        <div className="relative flex min-w-0 flex-1 flex-col">
           {/* Navigation Bar */}
           <Navbar
             user={user}
@@ -59,16 +59,14 @@ export const DashboardLayout = ({
             quota={quota}
           />
 
-          <div className="flex-1 overflow-y-auto">
-            <ChatArea
-              messages={messages}
-              isLoading={isLoading}
-              typingMessageId={typingMessageId}
-              selectedCourse={selectedCourse}
-              onExampleClick={onExampleClick}
-              onTypingComplete={onTypingComplete}
-            />
-          </div>
+          <ChatArea
+            messages={messages}
+            isLoading={isLoading}
+            typingMessageId={typingMessageId}
+            selectedCourse={selectedCourse}
+            onExampleClick={onExampleClick}
+            onTypingComplete={onTypingComplete}
+          />
 
           {/* Chat Input */}
           <ChatInput
