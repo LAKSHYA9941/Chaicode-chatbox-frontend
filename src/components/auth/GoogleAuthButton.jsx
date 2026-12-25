@@ -9,7 +9,7 @@ const GoogleGlyph = () => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
     viewBox="0 0 533.5 544.3"
-    className="h-5 w-5"
+    className="h-4 w-4"
     aria-hidden="true"
     focusable="false"
   >
@@ -55,7 +55,7 @@ export const GoogleAuthButton = ({
         onError(error);
       }
     },
-    flow: 'implicit', // Get access token
+    flow: "implicit",
   });
 
   return (
@@ -64,23 +64,16 @@ export const GoogleAuthButton = ({
       onClick={() => login()}
       disabled={loading}
       className={cn(
-        "relative flex h-12 w-full items-center justify-center gap-3 overflow-hidden rounded-2xl border border-white/30 bg-gradient-to-r",
-        "from-white/95 via-sky-100/90 to-white/95 text-sm font-semibold text-slate-900",
-        "shadow-[0_28px_60px_-28px_rgba(56,189,248,0.75)] transition-all duration-300",
-        "hover:-translate-y-1 hover:shadow-[0_30px_68px_-26px_rgba(56,189,248,0.9)] hover:bg-white",
-        "active:translate-y-0 active:shadow-none",
-        "disabled:opacity-70 disabled:cursor-not-allowed",
+        "relative flex h-12 w-full items-center justify-center gap-3 border border-rule bg-transparent px-4 text-ink transition-colors",
+        "hover:border-ink-faint hover:bg-ink/5",
+        "disabled:cursor-not-allowed disabled:opacity-60",
         className
       )}
     >
-      <span className="relative flex h-8 w-8 items-center justify-center rounded-full bg-white shadow-[0_2px_8px_-2px_rgba(0,0,0,0.1)]">
-        <GoogleGlyph />
-      </span>
-      <span className="text-xs font-bold uppercase tracking-[0.2em] text-slate-700">
-        {label}
-      </span>
+      <GoogleGlyph />
+      <span className="font-mono text-[11px] uppercase tracking-[0.16em]">{label}</span>
       {loading && (
-        <Loader2 className="absolute right-4 h-4 w-4 animate-spin text-slate-500" />
+        <Loader2 className="absolute right-4 h-4 w-4 animate-spin text-ink-faint" />
       )}
     </button>
   );
