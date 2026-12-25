@@ -32,12 +32,21 @@
     "clsx": "^2.1.1",
     "framer-motion": "^11.18.2",
     "gsap": "^3.13.0",
+    "katex": "^0.19.2",
     "lucide-react": "^0.542.0",
+    "marked": "^18.4.4",
     "next": "^15.1.6",
     "next-auth": "^4.24.11",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "tailwind-merge": "^2.6.0"
+    "react-markdown": "^10.1.0",
+    "rehype-katex": "^7.0.1",
+    "remark-breaks": "^4.0.0",
+    "remark-gfm": "^4.0.1",
+    "remark-math": "^6.0.0",
+    "shiki": "^4.8.2",
+    "tailwind-merge": "^2.6.0",
+    "use-stick-to-bottom": "^1.1.6"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
