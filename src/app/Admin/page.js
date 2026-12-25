@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '../../contexts/AuthContext';
-import { AppShell, Container } from '../../components/layout/AppShell';
+import { AppShell } from '../../components/layout/AppShell';
+import { Container } from '../../components/layout/Container';
 import { Button } from '../../components/ui/Button';
 import { GuardMessage } from './components/GuardMessage';
 import { LoadingState } from './components/LoadingState';
@@ -306,14 +307,13 @@ export default function AdminPage() {
   return (
     <AppShell>
       <Container size="lg" className="py-8 space-y-6">
-        <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-bold">Admin Panel</h1>
-          <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              className="border-white/20 bg-white/10 text-sm font-semibold text-white transition hover:bg-white/20 hover:text-black"
-              onClick={handleNavigateDashboard}
-            >
+        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-rule pb-5">
+          <div>
+            <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-ink-faint">Operations</p>
+            <h1 className="mt-2 font-display text-3xl font-normal text-ink">Admin Panel</h1>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button variant="outline" className="text-xs" onClick={handleNavigateDashboard}>
               Go to Dashboard
             </Button>
             <Button variant={tab === 'insights' ? 'secondary' : 'outline'} onClick={() => setTab('insights')} disabled={submitting}>Insights</Button>
@@ -323,7 +323,7 @@ export default function AdminPage() {
         </div>
 
         {error && (
-          <div className="p-3 text-sm text-destructive bg-destructive/10 border border-destructive/20 rounded-md">{error}</div>
+          <div role="alert" className="border-l-2 border-destructive bg-destructive/[0.08] px-4 py-3 text-sm text-ink">{error}</div>
         )}
 
         {tab === 'courses' && (
@@ -363,28 +363,24 @@ export default function AdminPage() {
                     label="Total Users"
                     value={totalUsers.toLocaleString()}
                     helper={`${courseCount.toLocaleString()} courses onboarded`}
-                    accent="from-emerald-400/50 via-emerald-500/10 to-transparent"
                   />
                   <MetricCard
                     icon={MessageSquareText}
                     label="Conversations"
                     value={totalMessages.toLocaleString()}
                     helper={`${avgMessagesPerCourse.toLocaleString()} avg / course`}
-                    accent="from-sky-400/50 via-indigo-500/10 to-transparent"
                   />
                   <MetricCard
                     icon={Layers}
                     label="Active Courses"
                     value={courseCount.toLocaleString()}
                     helper={`Top course: ${topCourseLabel}`}
-                    accent="from-purple-500/50 via-fuchsia-500/10 to-transparent"
                   />
                   <MetricCard
                     icon={CalendarClock}
                     label="Active Now"
                     value={activeNowUsers.toLocaleString()}
                     helper="Last 15 min"
-                    accent="from-rose-400/50 via-amber-500/10 to-transparent"
                   />
                 </div>
 
@@ -394,28 +390,24 @@ export default function AdminPage() {
                     label="Signups Today"
                     value={todaySignups.toLocaleString()}
                     helper="Since midnight"
-                    accent="from-sky-400/50 via-cyan-500/10 to-transparent"
                   />
                   <MetricCard
                     icon={CalendarRange}
                     label="Signups (7 days)"
                     value={weekSignups.toLocaleString()}
                     helper="Rolling week"
-                    accent="from-indigo-400/50 via-blue-500/10 to-transparent"
                   />
                   <MetricCard
                     icon={CalendarDays}
                     label="Signups (month)"
                     value={monthSignups.toLocaleString()}
                     helper="Current month"
-                    accent="from-emerald-400/50 via-lime-500/10 to-transparent"
                   />
                   <MetricCard
                     icon={TrendingUp}
                     label="Ingestion Success"
                     value={completionRate !== null ? `${completionRate}%` : '—'}
                     helper={`${ingestionStats.completed}/${totalTrackedIngestions || 0} completed recently`}
-                    accent="from-amber-400/50 via-orange-500/10 to-transparent"
                   />
                 </div>
 
@@ -462,34 +454,26 @@ export default function AdminPage() {
   );
 }
 
-function MetricCard({ icon: Icon, label, value, helper, accent }) {
+function MetricCard({ icon: Icon, label, value, helper }) {
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-white/10 backdrop-blur-xl shadow-lg">
-      <div className={`absolute inset-0 bg-gradient-to-br ${accent} opacity-80`} />
-      <div className="relative flex items-center gap-4 p-4">
-        <div className="flex h-11 w-11 items-center justify-center rounded-full border border-white/30 bg-white/10 text-white">
-          <Icon className="h-5 w-5" />
-        </div>
-        <div>
-          <div className="text-xs font-semibold uppercase tracking-wider text-white/70">{label}</div>
-          <div className="text-2xl font-semibold text-white">{value}</div>
-          {helper && <div className="text-xs text-white/60">{helper}</div>}
-        </div>
+    <div className="rounded-sm border border-rule bg-card p-4">
+      <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-ink-faint">
+        <Icon className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" />
+        <span>{label}</span>
       </div>
+      <div className="mt-3 font-display text-3xl font-normal leading-none text-ink">{value}</div>
+      {helper && <div className="mt-2 text-xs text-ink-faint">{helper}</div>}
     </div>
   );
 }
 
 function GlassPanel({ title, description, children, className = '' }) {
   return (
-    <div
-      className={`relative overflow-hidden rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur-2xl shadow-lg ${className}`}
-    >
-      <div className="absolute inset-0 bg-gradient-to-br from-white/10 via-transparent to-white/5 opacity-70" />
-      <div className="relative space-y-4">
+    <div className={`rounded-sm border border-rule bg-card p-5 ${className}`}>
+      <div className="space-y-4">
         <div>
-          <h3 className="text-sm font-semibold text-white">{title}</h3>
-          {description && <p className="text-xs text-white/60">{description}</p>}
+          <h3 className="font-display text-lg font-normal text-ink">{title}</h3>
+          {description && <p className="text-xs text-ink-faint">{description}</p>}
         </div>
         {children}
       </div>
@@ -511,15 +495,12 @@ function CourseBarList({ data, max }) {
 
         return (
           <div key={label} className="space-y-1">
-            <div className="flex items-center justify-between text-xs text-white/70">
-              <span className="truncate pr-3 font-medium text-white/80">{label}</span>
-              <span className="font-semibold text-white">{value.toLocaleString()}</span>
+            <div className="flex items-center justify-between text-xs text-ink-muted">
+              <span className="truncate pr-3 font-medium text-ink">{label}</span>
+              <span className="font-mono text-ink">{value.toLocaleString()}</span>
             </div>
-            <div className="h-2 overflow-hidden rounded-full bg-white/10">
-              <div
-                className="h-full rounded-full bg-gradient-to-r from-sky-400 via-indigo-400 to-fuchsia-400"
-                style={{ width: `${width}%` }}
-              />
+            <div className="h-1.5 overflow-hidden bg-secondary">
+              <div className="h-full bg-accent" style={{ width: `${width}%` }} />
             </div>
           </div>
         );
@@ -530,10 +511,10 @@ function CourseBarList({ data, max }) {
 
 function IngestionSummary({ stats, completionRate }) {
   const rows = [
-    { label: 'Completed', value: stats.completed, tone: 'from-emerald-400 via-emerald-500/60 to-teal-500/40' },
-    { label: 'In Progress', value: stats.inflight, tone: 'from-sky-400 via-cyan-500/60 to-blue-500/40' },
-    { label: 'Failed', value: stats.failed, tone: 'from-rose-400 via-pink-500/60 to-rose-600/40' },
-    { label: 'Other', value: stats.other, tone: 'from-slate-400 via-slate-500/60 to-slate-600/40' },
+    { label: 'Completed', value: stats.completed, tone: 'bg-accent' },
+    { label: 'In Progress', value: stats.inflight, tone: 'bg-accent-soft' },
+    { label: 'Failed', value: stats.failed, tone: 'bg-destructive' },
+    { label: 'Other', value: stats.other, tone: 'bg-ink-faint' },
   ];
 
   if (!rows.some(row => row.value > 0)) {
@@ -545,22 +526,22 @@ function IngestionSummary({ stats, completionRate }) {
       <div className="space-y-3">
         {rows.map(row => (
           <div key={row.label} className="space-y-1">
-            <div className="flex items-center justify-between text-xs text-white/60">
+            <div className="flex items-center justify-between text-xs text-ink-muted">
               <span>{row.label}</span>
-              <span className="font-semibold text-white">{row.value}</span>
+              <span className="font-mono text-ink">{row.value}</span>
             </div>
-            <div className="h-2 overflow-hidden rounded-full bg-white/10">
-              <div className={`h-full rounded-full bg-gradient-to-r ${row.tone}`} style={{ width: `${Math.min(row.value * 20, 100)}%` }} />
+            <div className="h-1.5 overflow-hidden bg-secondary">
+              <div className={`h-full ${row.tone}`} style={{ width: `${Math.min(row.value * 20, 100)}%` }} />
             </div>
           </div>
         ))}
       </div>
       {completionRate !== null && (
-        <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 p-3 text-xs text-white/70">
-          <Activity className="h-4 w-4 text-emerald-300" />
+        <div className="flex items-center gap-2 border border-rule bg-surface-raised p-3 text-xs text-ink-muted">
+          <Activity className="h-4 w-4 text-accent-soft" />
           <div>
-            <div className="font-semibold text-white">{completionRate}% completion rate</div>
-            <div className="text-white/60">Across the most recent ingestion runs</div>
+            <div className="font-medium text-ink">{completionRate}% completion rate</div>
+            <div className="text-ink-faint">Across the most recent ingestion runs</div>
           </div>
         </div>
       )}
@@ -584,11 +565,11 @@ function RecentIngestionList({ ingestions }) {
         return (
           <div
             key={identifier}
-            className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/5 px-4 py-3 backdrop-blur"
+            className="flex items-center justify-between gap-3 border border-rule bg-surface-raised px-4 py-3"
           >
             <div className="space-y-1">
-              <div className="text-sm font-semibold text-white">{courseLabel}</div>
-              {formattedTimestamp && <div className="text-xs text-white/60">{formattedTimestamp}</div>}
+              <div className="text-sm font-medium text-ink">{courseLabel}</div>
+              {formattedTimestamp && <div className="font-mono text-[11px] text-ink-faint">{formattedTimestamp}</div>}
             </div>
             <StatusBadge status={ing?.status} />
           </div>
@@ -601,22 +582,22 @@ function RecentIngestionList({ ingestions }) {
 function StatusBadge({ status }) {
   const normalized = (status ?? 'unknown').toLowerCase();
   const toneMap = {
-    completed: 'border-emerald-400/60 bg-emerald-400/15 text-emerald-200',
-    success: 'border-emerald-400/60 bg-emerald-400/15 text-emerald-200',
-    succeeded: 'border-emerald-400/60 bg-emerald-400/15 text-emerald-200',
-    running: 'border-sky-400/60 bg-sky-400/15 text-sky-200',
-    processing: 'border-sky-400/60 bg-sky-400/15 text-sky-200',
-    'in-progress': 'border-sky-400/60 bg-sky-400/15 text-sky-200',
-    pending: 'border-amber-400/60 bg-amber-400/15 text-amber-200',
-    queued: 'border-amber-400/60 bg-amber-400/15 text-amber-200',
-    failed: 'border-rose-400/60 bg-rose-400/15 text-rose-200',
-    error: 'border-rose-400/60 bg-rose-400/15 text-rose-200',
+    completed: 'border-accent/50 bg-accent-quiet text-accent-soft',
+    success: 'border-accent/50 bg-accent-quiet text-accent-soft',
+    succeeded: 'border-accent/50 bg-accent-quiet text-accent-soft',
+    running: 'border-rule bg-secondary text-ink',
+    processing: 'border-rule bg-secondary text-ink',
+    'in-progress': 'border-rule bg-secondary text-ink',
+    pending: 'border-brass/50 bg-brass-quiet text-brass',
+    queued: 'border-brass/50 bg-brass-quiet text-brass',
+    failed: 'border-destructive/50 bg-destructive/10 text-destructive',
+    error: 'border-destructive/50 bg-destructive/10 text-destructive',
   };
 
-  const badgeTone = toneMap[normalized] ?? 'border-white/40 bg-white/10 text-white/80';
+  const badgeTone = toneMap[normalized] ?? 'border-rule bg-surface-raised text-ink-muted';
 
   return (
-    <span className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium capitalize ${badgeTone}`}>
+    <span className={`inline-flex items-center border px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] ${badgeTone}`}>
       {normalized.replace('-', ' ')}
     </span>
   );
@@ -624,7 +605,7 @@ function StatusBadge({ status }) {
 
 function EmptyState({ message }) {
   return (
-    <div className="rounded-xl border border-dashed border-white/10 bg-white/5 p-4 text-center text-xs text-white/60">
+    <div className="border border-dashed border-rule p-4 text-center text-xs text-ink-faint">
       {message}
     </div>
   );
@@ -657,12 +638,12 @@ function SignupTrendChart({ data, max }) {
           <div key={point?.date ?? Math.random()} className="flex w-full max-w-[56px] flex-col items-center gap-1">
             <div className="flex h-full w-full items-end justify-center">
               <div
-                className="w-full rounded-t-xl bg-gradient-to-t from-sky-500 via-indigo-500 to-purple-400 shadow-lg"
+                className="w-full bg-accent"
                 style={{ height: `${height}%` }}
               />
             </div>
-            <div className="text-xs font-medium text-white/80">{dayLabel}</div>
-            <div className="text-[10px] text-white/50">{value}</div>
+            <div className="font-mono text-[11px] text-ink-muted">{dayLabel}</div>
+            <div className="font-mono text-[10px] text-ink-faint">{value}</div>
           </div>
         );
       })}

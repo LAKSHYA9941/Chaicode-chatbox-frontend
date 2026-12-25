@@ -4,7 +4,7 @@ export function FileList({ files }) {
   const totalSize = files.reduce((sum, file) => sum + (file.size || 0), 0);
 
   return (
-    <div className="rounded border border-white/10 bg-black/20 text-xs divide-y divide-white/5">
+    <div className="divide-y divide-rule rounded-sm border border-rule bg-surface-raised text-xs">
       <div className="flex items-center justify-between px-3 py-2">
         <span className="font-semibold uppercase tracking-wide">Files Selected</span>
         <span>

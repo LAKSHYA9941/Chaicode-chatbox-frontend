@@ -23,9 +23,9 @@ export function IngestionPanel({
       <CardContent className="space-y-4">
         <div className="grid md:grid-cols-2 gap-4">
           <div className="space-y-2">
-            <label className="text-sm font-medium">Course</label>
+            <label className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-faint">Course</label>
             <select
-              className="w-full rounded border bg-transparent p-2"
+              className="w-full rounded-sm border border-input bg-surface-raised p-2 text-ink"
               value={selectedCourseId}
               onChange={(e) => onSelectCourse?.(e.target.value)}
             >
@@ -38,7 +38,7 @@ export function IngestionPanel({
             </select>
           </div>
           <div className="space-y-2">
-            <label className="text-sm font-medium">Subtitle files (.vtt)</label>
+            <label className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-faint">Subtitle files (.vtt)</label>
             <FileUploader
               label="Drag & drop .vtt files"
               description="or click to browse"
@@ -59,9 +59,9 @@ export function IngestionPanel({
           Recreate Qdrant collection before ingestion (drops existing vectors)
         </label>
         {ingestInfo && (
-          <div className="rounded border border-emerald-500/20 bg-emerald-500/10 px-3 py-2 text-xs">
-            <div className="font-semibold text-emerald-300">{ingestInfo.message}</div>
-            <div className="mt-1 grid gap-1 text-emerald-200/80 sm:grid-cols-2">
+          <div className="border-l-2 border-accent bg-accent-quiet/60 px-3 py-2 text-xs">
+            <div className="font-medium text-accent-soft">{ingestInfo.message}</div>
+            <div className="mt-1 grid gap-1 text-ink-muted sm:grid-cols-2">
               <div>Files processed: {ingestInfo.processedFiles}/{ingestInfo.totalFiles}</div>
               <div>Chunks ingested: {ingestInfo.upserted}</div>
               <div className="sm:col-span-2">Recreated collection: {ingestInfo.forceRecreate ? "Yes" : "No"}</div>

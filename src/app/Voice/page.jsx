@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { AppShell, Container } from "../../components/layout/AppShell";
+import { AppShell } from "../../components/layout/AppShell";
+import { Container } from "../../components/layout/Container";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../../components/ui/card";
 import { Button } from "../../components/ui/Button";
 
@@ -92,14 +93,14 @@ export default function VoiceAgentPage() {
   };
 
   return (
-    <AppShell showBackground={true}>
+    <AppShell>
       <Container size="lg" className="py-8 space-y-6">
         <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-bold">Voice Agent</h1>
+          <h1 className="font-display text-3xl font-normal text-ink">Voice Agent</h1>
         </div>
 
         {error && (
-          <div className="p-3 text-sm text-destructive bg-destructive/10 border border-destructive/20 rounded-md">{error}</div>
+          <div role="alert" className="border-l-2 border-destructive bg-destructive/[0.08] px-4 py-3 text-sm text-ink">{error}</div>
         )}
 
         <Card>
@@ -111,7 +112,7 @@ export default function VoiceAgentPage() {
             <div className="grid md:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <label className="text-sm font-medium">Course</label>
-                <select className="w-full rounded border bg-transparent p-2" value={selectedCourse} onChange={(e)=>setSelectedCourse(e.target.value)}>
+                <select className="w-full rounded-sm border border-input bg-surface-raised p-2 text-ink" value={selectedCourse} onChange={(e)=>setSelectedCourse(e.target.value)}>
                   <option value="">Select course</option>
                   {courses.map(c => (
                     <option key={c.courseId} value={c.courseId}>{c.name} ({c.courseId})</option>
@@ -134,11 +135,11 @@ export default function VoiceAgentPage() {
               <div className="grid md:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <div className="text-sm font-medium">Transcript</div>
-                  <div className="text-sm whitespace-pre-wrap border rounded p-2 min-h-16 bg-black/20">{transcript || '—'}</div>
+                  <div className="min-h-16 whitespace-pre-wrap rounded-sm border border-rule bg-surface-raised p-2 text-sm text-ink">{transcript || '—'}</div>
                 </div>
                 <div className="space-y-2">
                   <div className="text-sm font-medium">AI Answer</div>
-                  <div className="text-sm whitespace-pre-wrap border rounded p-2 min-h-16 bg-black/20">{answer || '—'}</div>
+                  <div className="min-h-16 whitespace-pre-wrap rounded-sm border border-rule bg-surface-raised p-2 text-sm text-ink">{answer || '—'}</div>
                 </div>
                 <div className="space-y-2 md:col-span-2">
                   <div className="text-sm font-medium">Audio</div>
