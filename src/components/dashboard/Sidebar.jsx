@@ -1,68 +1,72 @@
 /**
- * Sidebar Component - Modern dashboard sidebar with course selection
- * Features: Collapsible design, smooth animations, course icons
- * Uses: Your brand colors (#FF6500, #1E3E62, #0B192C)
+ * Sidebar Component - Course list rail.
+ * Flat sunken surface, active course marked by a green left rule.
  */
 "use client";
 import React from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "../ui/Button";
-import { ChevronLeft, Menu } from "lucide-react";
+import { ChevronLeft } from "lucide-react";
 
-export const Sidebar = ({ 
-  isOpen, 
-  onToggle, 
-  courses, 
-  selectedCourse, 
+export const Sidebar = ({
+  isOpen,
+  onToggle,
+  courses,
+  selectedCourse,
   onCourseSelect,
-  className 
+  className,
 }) => {
   return (
-    <div 
+    <aside
       className={cn(
-        "transition-all duration-300 flex flex-col overflow-hidden glass-dark border-r border-cyan-500/20 shadow-[0_25px_60px_-35px_rgba(34,211,238,0.45)]",
+        "flex shrink-0 flex-col overflow-hidden border-r border-rule bg-surface-sunken transition-[width] duration-200",
         isOpen ? "w-72" : "w-0",
         className
       )}
     >
-      {/* Header */}
-      <div className="p-4 border-b border-cyan-500/20 flex items-center justify-between">
-        <h2 className="font-semibold text-sm tracking-[0.35em] uppercase text-cyan-200">Courses</h2>
+      <div className="flex items-center justify-between border-b border-rule px-5 py-3.5">
+        <h2 className="font-mono text-[11px] uppercase tracking-[0.22em] text-ink-faint">
+          Courses
+        </h2>
         <Button
           variant="ghost"
           size="icon"
+          aria-label="Collapse sidebar"
           onClick={onToggle}
-          className="lg:hidden text-cyan-200 hover:bg-cyan-500/10"
+          className="h-8 w-8 lg:hidden"
         >
           <ChevronLeft className="h-4 w-4" />
         </Button>
       </div>
-      
-      {/* Course List */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-2 bg-gradient-to-b from-transparent via-slate-950/20 to-slate-900/40">
-        {courses.map((course, index) => (
-          <Button
-            key={course.id}
-            variant={selectedCourse?.id === course.id ? "secondary" : "ghost"}
-            className={cn(
-              "w-full justify-start h-auto p-3 transition-all duration-300 text-slate-200 rounded-xl",
-              "sidebar-item animate-in slide-in-from-left-5",
-              selectedCourse?.id === course.id 
-                ? "bg-gradient-to-r from-cyan-500/70 via-cyan-400/60 to-cyan-600/60 shadow-[0_15px_45px_-20px_rgba(34,211,238,0.65)] border border-cyan-300/60" 
-                : "bg-slate-900/40 hover:bg-slate-900/70 border border-transparent text-slate-300 hover:text-white"
-            )}
-            style={{
-              animationDelay: `${index * 100}ms`,
-              animationFillMode: "forwards",
-              backgroundColor: 'transparent'
-            }}
-            onClick={() => onCourseSelect(course)}
-          >
-            <span className="mr-3 text-xl">{course.icon}</span>
-            <span className="font-medium tracking-wide">{course.name}</span>
-          </Button>
-        ))}
-      </div>
-    </div>
+
+      <nav className="flex-1 space-y-0.5 overflow-y-auto p-3">
+        {courses.map((course) => {
+          const active = selectedCourse?.id === course.id;
+          return (
+            <button
+              key={course.id}
+              type="button"
+              onClick={() => onCourseSelect(course)}
+              aria-current={active ? "true" : undefined}
+              className={cn(
+                "flex w-full items-center gap-3 border-l-2 px-3 py-2.5 text-left text-sm transition-colors",
+                active
+                  ? "border-accent bg-accent-quiet text-ink"
+                  : "border-transparent text-ink-muted hover:bg-ink/5 hover:text-ink"
+              )}
+            >
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center">
+                {course.icon}
+              </span>
+              <span className="truncate font-medium">{course.name}</span>
+            </button>
+          );
+        })}
+      </nav>
+
+      <p className="border-t border-rule px-5 py-3 font-mono text-[10px] uppercase tracking-[0.16em] text-ink-faint">
+        {courses.length} {courses.length === 1 ? "course" : "courses"}
+      </p>
+    </aside>
   );
 };

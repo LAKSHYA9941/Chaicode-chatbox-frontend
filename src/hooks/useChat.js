@@ -91,11 +91,21 @@ export const useChat = ({ token, onQuotaChange } = {}) => {
         sessionIdRef.current = data.sessionId;
       }
 
+      const answerText = data.ragAnswer || "I couldn't find an answer to that question. Please try rephrasing or ask something else.";
+      const sources = Array.isArray(data?.sources) ? data.sources : [];
+      const gated =
+        Boolean(data?.gated) || /not found in the textbook/i.test(answerText);
+
       const botMessage = {
         id: Date.now() + 1,
-        text: data.ragAnswer || "I couldn't find an answer to that question. Please try rephrasing or ask something else.",
+        text: answerText,
         sender: 'bot',
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        meta: {
+          sources,
+          gated,
+          confidence: typeof data?.confidence === 'number' ? data.confidence : null,
+        },
       };
 
       setTypingMessageId(botMessage.id);
@@ -110,15 +120,13 @@ export const useChat = ({ token, onQuotaChange } = {}) => {
         updateQuota(error.response.data.quota);
       }
 
+      // Copy lives in ChatErrorState; keep the raw reason for 429 only.
       const errorMessage = {
         id: Date.now() + 1,
-        text:
-          status === 429
-            ? friendlyMessage
-            : `Sorry, I ran into a hiccup: ${friendlyMessage}. Please try again.`,
+        text: '',
         sender: 'bot',
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        meta: { error: true, status },
+        meta: { error: true, status, reason: status === 429 ? friendlyMessage : null },
       };
 
       setMessages(prev => [...prev, errorMessage]);

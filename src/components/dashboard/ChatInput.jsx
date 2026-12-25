@@ -1,115 +1,110 @@
 /**
- * ChatInput Component - Modern chat input with send button
- * Features: Auto-resize, keyboard shortcuts, loading states
- * Uses: shadcn/ui components, lucide icons
+ * ChatInput - Composer built on prompt-kit PromptInput, restyled to tokens.
+ * Keeps the voice button and daily usage counter.
  */
 "use client";
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState } from "react";
 import { cn } from "@/lib/utils";
-import { Button } from "../ui/Button";
-import { Input } from "../ui/Input";
-import { Send, Loader2, Mic, PauseCircle } from "lucide-react";
+import {
+  PromptInput,
+  PromptInputTextarea,
+  PromptInputActions,
+} from "../prompt-kit/prompt-input";
+import { ArrowUp, Loader2, Mic, PauseCircle } from "lucide-react";
+import { formatQuotaUsed } from "@/lib/quota";
 
-export const ChatInput = ({ 
-  onSend, 
-  isLoading = false, 
+export const ChatInput = ({
+  onSend,
+  isLoading = false,
   placeholder = "Type your message...",
   className,
   voiceAgent,
 }) => {
   const [message, setMessage] = useState("");
-  const inputRef = useRef(null);
 
-  // Focus input on mount
-  useEffect(() => {
-    if (inputRef.current) {
-      inputRef.current.focus();
-    }
-  }, []);
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    
+  const submit = () => {
     if (!message.trim() || isLoading) return;
-    
     onSend(message.trim());
     setMessage("");
-    
-    // Refocus input after sending
-    setTimeout(() => {
-      if (inputRef.current) {
-        inputRef.current.focus();
-      }
-    }, 100);
   };
 
-  const handleKeyPress = (e) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault();
-      handleSubmit(e);
-    }
-  };
+  const quotaUsed = voiceAgent?.quota ? formatQuotaUsed(voiceAgent.quota) : null;
 
   return (
-    <div 
-      className={cn(
-        "border-t border-cyan-500/20 glass-dark shadow-[0_-25px_60px_-40px_rgba(34,211,238,0.45)]",
-        className
-      )}
-    >
-      <form onSubmit={handleSubmit} className="flex max-w-4xl mx-auto gap-3 my-2">
-        <Input
-          ref={inputRef}
-          type="text"
+    <div className={cn("border-t border-rule bg-background", className)}>
+      <div className="mx-auto w-full max-w-3xl px-6 pb-4 pt-3">
+        <PromptInput
           value={message}
-          onChange={(e) => setMessage(e.target.value)}
-          onKeyPress={handleKeyPress}
-          placeholder={placeholder}
+          onValueChange={setMessage}
+          onSubmit={submit}
+          isLoading={isLoading}
           disabled={isLoading}
-          className="flex-1 bg-slate-950/60 border-cyan-500/20 text-white placeholder:text-cyan-200/40 focus-visible:ring-2 focus-visible:ring-cyan-400/70 focus-visible:border-cyan-300/40"
-        />
+          className="border-rule bg-surface-raised p-2 shadow-none focus-within:border-accent/70"
+        >
+          <PromptInputTextarea
+            placeholder={placeholder}
+            aria-label="Ask a question"
+            className="font-sans text-[15px] text-ink placeholder:text-ink-faint"
+          />
 
-        {voiceAgent && (
-          <div className="flex flex-col items-center justify-end text-xs text-cyan-200/70">
+          <PromptInputActions className="justify-between pt-1">
+            <div className="flex items-center gap-2">
+              {voiceAgent && (
+                <>
+                  <button
+                    type="button"
+                    onClick={voiceAgent.recording ? voiceAgent.onStop : voiceAgent.onStart}
+                    disabled={
+                      voiceAgent.processing || (!voiceAgent.recording && !voiceAgent.canRecord)
+                    }
+                    className={cn(
+                      "flex h-8 items-center gap-2 rounded-sm border px-3 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors disabled:cursor-not-allowed disabled:opacity-50",
+                      voiceAgent.recording
+                        ? "border-destructive bg-destructive text-destructive-foreground hover:bg-destructive"
+                        : "border-rule text-ink-muted hover:border-ink-faint hover:text-ink"
+                    )}
+                  >
+                    {voiceAgent.processing ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : voiceAgent.recording ? (
+                      <PauseCircle className="h-3.5 w-3.5" />
+                    ) : (
+                      <Mic className="h-3.5 w-3.5" />
+                    )}
+                    {voiceAgent.recording ? "Stop" : "Voice"}
+                  </button>
+                  {quotaUsed && (
+                    <span
+                      className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-faint"
+                      title="Daily questions used"
+                    >
+                      {quotaUsed} used today
+                    </span>
+                  )}
+                </>
+              )}
+            </div>
+
             <button
               type="button"
-              onClick={voiceAgent.recording ? voiceAgent.onStop : voiceAgent.onStart}
-              disabled={voiceAgent.processing || (!voiceAgent.recording && !voiceAgent.canRecord)}
-              className={cn(
-                "flex items-center gap-2 rounded-md px-4 py-2 text-sm font-semibold transition",
-                voiceAgent.recording
-                  ? "bg-rose-500/90 text-white shadow-[0_20px_48px_-24px_rgba(244,63,94,0.65)] hover:bg-rose-500"
-                  : "bg-slate-900/80 border border-cyan-500/40 text-cyan-100 shadow-[0_20px_48px_-24px_rgba(14,165,233,0.45)] hover:border-cyan-400"
-              )}
+              onClick={submit}
+              disabled={isLoading || !message.trim()}
+              aria-label="Send message"
+              className="flex h-8 w-8 items-center justify-center rounded-sm bg-accent text-accent-foreground transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:bg-secondary disabled:text-ink-faint"
             >
-              {voiceAgent.processing ? (
+              {isLoading ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
-              ) : voiceAgent.recording ? (
-                <PauseCircle className="h-4 w-4" />
               ) : (
-                <Mic className="h-4 w-4" />
+                <ArrowUp className="h-4 w-4" />
               )}
-              {voiceAgent.recording ? "Stop" : "Voice"}
             </button>
-            {voiceAgent.quota && (
-              <span className="mt-1 uppercase tracking-wide text-[0.6rem]" title="Daily voice/text questions used">
-                {`${voiceAgent.quota.limit - voiceAgent.quota.remaining}/${voiceAgent.quota.limit}`}
-              </span>
-            )}
-          </div>
-        )}
-        <Button
-          type="submit"
-          disabled={isLoading || !message.trim()}
-          className="px-6 text-slate-950 font-semibold bg-gradient-to-r from-cyan-500 via-cyan-400 to-cyan-600 shadow-[0_18px_45px_-20px_RGBA(34,211,238,0.6)] hover:shadow-[0_25px_65px_-22px_RGBA(34,211,238,0.75)] transition"
-        >
-          {isLoading ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          ) : (
-            <Send className="h-4 w-4" />
-          )}
-        </Button>
-      </form>
+          </PromptInputActions>
+        </PromptInput>
+
+        <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-faint">
+          Enter to send · Shift + Enter for a new line
+        </p>
+      </div>
     </div>
   );
 };

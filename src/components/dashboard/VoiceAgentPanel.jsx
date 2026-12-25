@@ -33,22 +33,22 @@ export function VoiceAgentPanel({
   const isProcessing = processing || status === "processing";
 
   return (
-    <Card className="border-cyan-500/20 bg-slate-950/60 backdrop-blur shadow-[0_22px_60px_-32px_rgba(14,165,233,0.45)]">
+    <Card>
       <CardContent className="flex flex-col gap-3 p-4 md:flex-row md:items-center md:justify-between">
         <div className="flex flex-1 flex-col gap-2">
-          <div className="flex items-center gap-3 text-sm text-cyan-200/90">
-            <Waves className={cn("h-4 w-4 transition", recording ? "animate-pulse" : "opacity-60")} />
+          <div className="flex items-center gap-3 text-sm text-ink">
+            <Waves className={cn("h-4 w-4 text-accent-soft transition", recording ? "animate-pulse" : "opacity-60")} />
             <span className="font-medium">
               {STATUS_LABELS[status] || STATUS_LABELS.idle}
             </span>
           </div>
           {quotaLabel && (
-            <div className="text-xs uppercase tracking-wide text-cyan-200/60">
+            <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-faint">
               {quotaLabel}
             </div>
           )}
           {error && (
-            <div className="flex items-start gap-2 rounded-md border border-amber-500/40 bg-amber-500/10 p-2 text-xs text-amber-100">
+            <div className="flex items-start gap-2 border-l-2 border-brass bg-brass-quiet/60 p-2 text-xs text-ink">
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
               <div className="flex-1">
                 <div>{error}</div>
@@ -56,7 +56,7 @@ export function VoiceAgentPanel({
                   <button
                     type="button"
                     onClick={onDismissError}
-                    className="mt-1 text-[10px] uppercase tracking-wide text-amber-200/70 hover:text-amber-100"
+                    className="mt-1 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-muted hover:text-ink"
                   >
                     Dismiss
                   </button>
@@ -68,7 +68,7 @@ export function VoiceAgentPanel({
 
         <div className="flex flex-col items-stretch justify-end gap-2 sm:flex-row">
           {isProcessing && (
-            <div className="flex items-center justify-center gap-2 rounded-md border border-cyan-500/30 bg-cyan-500/10 px-3 py-2 text-xs text-cyan-100">
+            <div className="flex items-center justify-center gap-2 border border-rule bg-surface-raised px-3 py-2 text-xs text-ink-muted">
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
               <span>Thinking...</span>
             </div>
@@ -78,12 +78,7 @@ export function VoiceAgentPanel({
             variant={recording ? "destructive" : "default"}
             onClick={recording ? onStop : onStart}
             disabled={isProcessing || (!recording && !canRecord)}
-            className={cn(
-              "flex items-center gap-2 px-4 text-sm font-semibold",
-              recording
-                ? "bg-rose-500/90 hover:bg-rose-500 shadow-[0_25px_60px_-25px_rgba(244,63,94,0.55)]"
-                : "bg-gradient-to-r from-cyan-500 via-cyan-400 to-cyan-600 shadow-[0_20px_48px_-24px_rgba(34,211,238,0.65)]"
-            )}
+            className="flex items-center gap-2 px-4 text-sm font-medium"
           >
             {recording ? (
               <>
